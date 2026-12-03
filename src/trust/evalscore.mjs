@@ -1,12 +1,15 @@
 // Turns an eval report into one score per skill. Reports come from the nightly run
 // (scripts/nightly-evals.sh) under the operator's own login. The gate makes no model calls.
 //
-// Accepted report shape (one file per plugin group):
-//   { "cases": [ { "name": "<skill>--<case>", "score": 0.0 to 1.0 } ] }
-// "pass": true or false is read as 1 or 0 when "score" is absent.
+// Accepted report shape (one file per plugin group). `claude plugin eval --json` writes the
+// score of a case under "aggregates" (schemaVersion 1); a flat "score" is also read:
+//   { "cases": [ { "name": "<skill>--<case>", "aggregates": { "score": 0.0 to 1.0 } } ] }
+// "pass": true or false is read as 1 or 0 when no score is present.
+const unit = (x) => typeof x === 'number' && x >= 0 && x <= 1;
 
 export function caseScore(c) {
-  if (typeof c.score === 'number' && c.score >= 0 && c.score <= 1) return c.score;
+  if (unit(c.aggregates?.score)) return c.aggregates.score;
+  if (unit(c.score)) return c.score;
   if (typeof c.pass === 'boolean') return c.pass ? 1 : 0;
   return null;
 }

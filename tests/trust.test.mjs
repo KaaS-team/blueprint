@@ -9,7 +9,7 @@ import { scoresFromReport } from '../src/trust/evalscore.mjs';
 import { allowedSkills, managedAllowlist } from '../src/trust/allowlist.mjs';
 import { buildEvent, isEnabled, logPath, record } from '../src/trust/telemetry.mjs';
 import { merge, prune } from '../src/trust/ledger.mjs';
-import { readCatalogue } from '../src/trust/catalogue.mjs';
+import { loadReports, readCatalogue } from '../src/trust/catalogue.mjs';
 import { checkTrust } from '../scripts/check-trust.mjs';
 
 const rules = (text) => scanText(text).map((f) => f.rule);
@@ -42,6 +42,14 @@ test('eval scores average per skill and read pass as 1 or 0', () => {
   const m = scoresFromReport({ cases: [{ name: 'ship--pr', score: 0.5 }, { name: 'ship--b', pass: true }, { name: 'x--y' }] });
   assert.deepEqual(m.get('ship'), { score: 0.75, cases: 2 });
   assert.equal(m.has('x'), false);
+});
+
+// The fixture follows the `claude plugin eval --json` schema (version 1), where a case keeps
+// its score under "aggregates". Reading only a flat "score" left every catalogue score null.
+test('eval scores load from a claude plugin eval --json report', () => {
+  const m = loadReports(join(ROOT, 'tests', 'fixtures', 'eval-report'));
+  assert.deepEqual(m.get('ship'), { score: 0.5, cases: 1 });
+  assert.deepEqual(m.get('release'), { score: 1, cases: 1 });
 });
 
 test('the allowlist drops low scores and names allowed skills', () => {

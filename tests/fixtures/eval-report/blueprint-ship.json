@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.335",
+  "startedAt": "2026-12-03T20:27:06.782Z",
+  "durationSeconds": 60,
+  "costUsd": 0,
+  "partial": false,
+  "suite": { "root": "plugins/blueprint-ship", "ablation": "none", "threshold": 0.67, "concurrency": 1, "plugins": [] },
+  "cases": [
+    {
+      "name": "ship--pr",
+      "dir": "evals/ship--pr",
+      "source": "prompt.md",
+      "promptMarkdown": "",
+      "runsPerCase": 1,
+      "timeoutSeconds": 600,
+      "maxTurns": 10,
+      "graders": [],
+      "arms": { "with": [] },
+      "aggregates": { "score": 0.5, "passRate": 0 }
+    },
+    {
+      "name": "release--prep",
+      "dir": "evals/release--prep",
+      "source": "prompt.md",
+      "promptMarkdown": "",
+      "runsPerCase": 1,
+      "timeoutSeconds": 600,
+      "maxTurns": 10,
+      "graders": [],
+      "arms": { "with": [] },
+      "aggregates": { "score": 1, "passRate": 1 }
+    }
+  ],
+  "aggregates": { "casesTotal": 2, "casesPassed": 1, "overallScore": 0.75, "overallPassRate": 0.5 }
+}
