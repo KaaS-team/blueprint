@@ -16,6 +16,14 @@ function fields(text) {
   return out;
 }
 
+// The front matter keys that `claude plugin eval` accepts in prompt.md. Any other key makes it refuse
+// to load the case, so the eval reports no score. The skill pin lives in skill.sha256 beside prompt.md.
+const EVAL_KEYS = [
+  'schema_version', 'name', 'description', 'tags', 'plugins', 'runs', 'expected_outcome', 'model', 'max_turns',
+  'timeout_seconds', 'allowed_tools', 'disallowed_tools', 'artifact_publish', 'growthbook_overrides',
+  'append_system_prompt', 'env',
+];
+
 const body = (text) => text.replace(/^---\r?\n[\s\S]*?\r?\n---/, '').trim();
 
 const git = (args) => spawnSync('git', args, { cwd: root, encoding: 'utf8' });
@@ -56,13 +64,16 @@ for (const [key, caseFiles] of cases) {
     problems.push(`${label}: no prompt.md`);
   } else {
     const text = readText(root, promptPath);
-    const pinned = fields(text).skill_sha256;
-    if (pinned !== undefined) {
-      const actual = sha256File(root, `plugins/${group}/skills/${skill}/SKILL.md`);
-      if (pinned !== actual) problems.push(`${label}: skill_sha256 differs from the SKILL.md of ${skill}`);
+    for (const key of Object.keys(fields(text))) {
+      if (!EVAL_KEYS.includes(key)) problems.push(`${label}: prompt.md has front matter key "${key}" that claude plugin eval rejects`);
     }
     if (!fields(text).max_turns) problems.push(`${label}: prompt.md has no max_turns`);
     if (!body(text)) problems.push(`${label}: prompt.md has an empty body`);
+  }
+  const pinPath = `${prefix}skill.sha256`;
+  if (caseFiles.includes(pinPath)) {
+    const actual = sha256File(root, `plugins/${group}/skills/${skill}/SKILL.md`);
+    if (readText(root, pinPath).trim() !== actual) problems.push(`${label}: skill.sha256 differs from the SKILL.md of ${skill}`);
   }
   const graders = caseFiles
     .filter((f) => f.startsWith(`${prefix}graders/`) && f.endsWith('.md'))

@@ -41,7 +41,7 @@ Print a managed settings fragment that lists only the skills that meet the bar, 
 node src/trust/cli.mjs allowlist --min-security 80 --marketplace your-org/blueprint
 ```
 
-Merge the output into your `managed-settings.json`. See `plugins/blueprint-ship/rollout/README.md` for where Claude Code reads that file.
+The rollout pack's `managed-settings.json` and `kaas-blueprint init --team` already carry this list at the default bar, and a test fails when they drift from the catalogue. Merge the output into your own `managed-settings.json` when you use another bar or name marketplaces. See `plugins/blueprint-ship/rollout/README.md` for where Claude Code reads that file.
 
 ## Evidence ledger
 

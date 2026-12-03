@@ -55,18 +55,15 @@ function setNoticeSha(notice, repo, from, to) {
     .join('\n');
 }
 
-// Sets skill_sha256 in the front matter of an eval prompt, replacing the line when it is there.
-export function setEvalHash(text, hash) {
-  const line = `skill_sha256: ${hash}`;
-  if (/^skill_sha256:.*$/m.test(text)) return text.replace(/^skill_sha256:.*$/m, line);
-  return text.replace(/^---\r?\n([\s\S]*?)\r?\n---/, (_, fm) => `---\n${fm}\n${line}\n---`);
-}
-
-// The eval case prompts that score a skill: plugins/<group>/evals/<skill>--<case>/prompt.md.
-function evalPrompts(root, group, skill) {
+// The pin files of the eval cases that score a skill: plugins/<group>/evals/<skill>--<case>/skill.sha256.
+// The pin sits beside prompt.md, not in its front matter, because `claude plugin eval` rejects unknown keys.
+function evalPins(root, group, skill) {
   const dir = join(root, 'plugins', group, 'evals');
   if (!existsSync(dir)) return [];
-  return readdirSync(dir).filter((n) => n.startsWith(`${skill}--`)).sort().map((n) => `plugins/${group}/evals/${n}/prompt.md`).filter((f) => existsSync(join(root, f)));
+  return readdirSync(dir)
+    .filter((n) => n.startsWith(`${skill}--`) && existsSync(join(dir, n, 'prompt.md')))
+    .sort()
+    .map((n) => `plugins/${group}/evals/${n}/skill.sha256`);
 }
 
 // Returns one result per upstream: { repo, status: 'current' | 'would-bump' | 'bumped' | 'held', reason?, from, to }.
@@ -107,7 +104,7 @@ export async function upgradePins({ root = DEFAULT_ROOT, source = gitSource(), r
       const evalEdits = [];
       for (const { f, bytes } of changed) {
         const m = /^plugins\/([^/]+)\/skills\/([^/]+)\/SKILL\.md$/.exec(f.to);
-        if (m) for (const file of evalPrompts(root, m[1], m[2])) evalEdits.push({ file, hash: sha256(bytes) });
+        if (m) for (const file of evalPins(root, m[1], m[2])) evalEdits.push({ file, hash: sha256(bytes) });
       }
       const touched = [...u.files.map((f) => f.to), ...evalEdits.map((e) => e.file), CATALOGUE];
       const before = new Map(touched.map((to) => [to, existsSync(join(root, to)) ? readFileSync(join(root, to)) : null]));
@@ -132,7 +129,7 @@ export async function upgradePins({ root = DEFAULT_ROOT, source = gitSource(), r
       for (const f of entry.files) f.sha256 = fetched.find((x) => x.f.to === f.to).f.sha256;
       writeFileSync(pinsPath, `${JSON.stringify(next, null, 2)}\n`);
       if (oldNotice !== null) writeFileSync(noticePath, setNoticeSha(oldNotice, u.repo, u.sha, head));
-      for (const { file, hash } of evalEdits) writeFileSync(join(root, file), setEvalHash(readFileSync(join(root, file), 'utf8'), hash));
+      for (const { file, hash } of evalEdits) writeFileSync(join(root, file), `${hash}\n`);
       if (before.get(CATALOGUE)) {
         const cat = JSON.parse(before.get(CATALOGUE).toString('utf8'));
         for (const e of cat) {

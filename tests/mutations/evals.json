@@ -4,5 +4,17 @@
     "search": "if (changedSkills.has(skill) && !changedCases.has(skill))",
     "replace": "if (false)",
     "test": "tests/check-evals.test.mjs"
+  },
+  {
+    "file": "scripts/check-evals.mjs",
+    "search": "if (!EVAL_KEYS.includes(key))",
+    "replace": "if (false)",
+    "test": "tests/check-evals.test.mjs"
+  },
+  {
+    "file": "scripts/check-evals.mjs",
+    "search": "if (readText(root, pinPath).trim() !== actual)",
+    "replace": "if (false)",
+    "test": "tests/check-evals.test.mjs"
   }
 ]

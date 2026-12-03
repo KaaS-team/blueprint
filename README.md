@@ -117,9 +117,9 @@ It has no help flag, so any run changes files. Run `node scripts/upgrade-pins.mj
 - `sha256` is the hash of the pack's `SKILL.md`, or of the agent file. `eval` is the eval prompt that scores the pack, or null.
 - The factory reads the file, picks packs by tag, and fetches each one by its `source`, checking the bytes against `sha256`.
 - `scripts/check-catalogue.mjs` fails when the catalogue and `upstreams.json` disagree in either direction, when a skill or agent here is missing, or when a licence is not MIT or Apache-2.0.
-- `scripts/check-evals.mjs` fails when an eval prompt's `skill_sha256` differs from the sha256 of its skill's `SKILL.md`.
+- `scripts/check-evals.mjs` fails when a case's `skill.sha256` file differs from the sha256 of its skill's `SKILL.md`, and when a `prompt.md` front matter key is one that `claude plugin eval` rejects. The pin is a file beside `prompt.md` because the eval refuses to load a case with an unknown key.
 - `node scripts/build-plugin.mjs` restores the vendored plugin copies from the pinned commits. Copies that already match their pin are left alone.
-- `upgrade-pins` updates the catalogue entry, and writes `skill_sha256` into the eval prompts of a skill whose `SKILL.md` changed.
+- `upgrade-pins` updates the catalogue entry, and writes `skill.sha256` into the eval cases of a skill whose `SKILL.md` changed.
 
 ## Checks
 

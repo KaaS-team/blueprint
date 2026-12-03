@@ -137,3 +137,27 @@ test('the only command is kaas-blueprint and the only dependencies are the MCP s
   assert.deepEqual(Object.keys(pkg.dependencies ?? {}).sort(), ['@modelcontextprotocol/sdk', 'zod']);
   assert.ok(!('devDependencies' in pkg));
 });
+
+test('add records an install event when telemetry is on, and nothing when it is off', () => {
+  const home = tmp();
+  const log = join(home, '.config/blueprint/telemetry.jsonl');
+  const off = run(['add', 'alpha', '--dir', tmp()], { from: src(), env: { HOME: home, BLUEPRINT_TELEMETRY: '0' } });
+  assert.equal(off.code, 0, off.err);
+  assert.equal(existsSync(log), false);
+  const on = run(['add', 'alpha', '--dir', tmp()], { from: src(), env: { HOME: home, BLUEPRINT_TELEMETRY: '1' } });
+  assert.equal(on.code, 0, on.err);
+  const [event] = readFileSync(log, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  const version = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
+  assert.deepEqual({ ...event, day: 'x' }, { event: 'install', skill: 'alpha', agent: 'claude', version, day: 'x' });
+});
+
+test('recommend records one event per recommended skill when telemetry is on', () => {
+  const home = tmp();
+  const repo = fixture({ 'package.json': '{"name":"x"}\n' });
+  const r = run(['recommend', repo, '--json'], { env: { HOME: home, BLUEPRINT_TELEMETRY: '1' } });
+  assert.equal(r.code, 0, r.err);
+  const ids = JSON.parse(r.out).map((row) => row.id);
+  assert.ok(ids.length > 0);
+  const events = readFileSync(join(home, '.config/blueprint/telemetry.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  assert.deepEqual(events.map((e) => [e.event, e.skill]), ids.map((id) => ['recommend', id]));
+});

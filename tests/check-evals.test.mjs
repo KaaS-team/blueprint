@@ -88,14 +88,20 @@ test('a changed SKILL.md with a case change passes', () => {
 
 import { createHash } from 'node:crypto';
 const sha256 = (s) => createHash('sha256').update(s).digest('hex');
-const pinnedPrompt = (hash) => `---\nmax_turns: 10\nskill_sha256: ${hash}\n---\nDo the demo thing.\n`;
+const PIN = `${CASE}/skill.sha256`;
 
-test('a skill_sha256 that matches the SKILL.md passes', () => {
+test('a skill.sha256 that matches the SKILL.md passes', () => {
   const hash = sha256(files()[SKILL]);
-  assertPasses(SCRIPT, fixture(files({ [`${CASE}/prompt.md`]: pinnedPrompt(hash) })));
+  assertPasses(SCRIPT, fixture(files({ [PIN]: `${hash}\n` })));
 });
 
-test('a skill_sha256 that differs from the SKILL.md fails', () => {
-  const dir = fixture(files({ [`${CASE}/prompt.md`]: pinnedPrompt(sha256('old text')) }));
-  assertFails(SCRIPT, dir, /skill_sha256 differs/);
+test('a skill.sha256 that differs from the SKILL.md fails', () => {
+  const dir = fixture(files({ [PIN]: `${sha256('old text')}\n` }));
+  assertFails(SCRIPT, dir, /skill\.sha256 differs/);
+});
+
+test('a prompt.md front matter key that claude plugin eval rejects fails', () => {
+  const prompt = `---\nmax_turns: 10\nskill_sha256: ${sha256(files()[SKILL])}\n---\nDo the demo thing.\n`;
+  const dir = fixture(files({ [`${CASE}/prompt.md`]: prompt }));
+  assertFails(SCRIPT, dir, /front matter key "skill_sha256" that claude plugin eval rejects/);
 });
