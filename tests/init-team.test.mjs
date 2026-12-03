@@ -5,6 +5,8 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ROOT } from './helpers.mjs';
+import { managedAllowlist } from '../src/trust/allowlist.mjs';
+import { readCatalogue } from '../src/trust/catalogue.mjs';
 
 const BIN = join(ROOT, 'bin', 'kaas-blueprint.mjs');
 const repo = () => mkdtempSync(join(tmpdir(), 'team-'));
@@ -60,6 +62,13 @@ test('an existing AGENTS.md and settings are merged, not overwritten', () => {
   assert.equal(s.permissions.deny.filter((x) => x === 'Read(./.env)').length, 1);
   assert.equal(s.hooks.PreToolUse.length, 1);
   assert.equal(s.hooks.Stop.length, 1);
+});
+
+test('init --team writes the skill allowlist into .claude/settings.json', () => {
+  const d = repo();
+  assert.equal(run(d, '--agents', 'claude').code, 0);
+  const allow = JSON.parse(file(d, '.claude/settings.json')).permissions.allow;
+  for (const entry of managedAllowlist(readCatalogue(ROOT)).permissions.allow) assert.ok(allow.includes(entry), entry);
 });
 
 test('--dry-run prints the files and writes nothing', () => {

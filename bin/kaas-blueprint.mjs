@@ -6,9 +6,20 @@ import { fileURLToPath } from 'node:url';
 import process from 'node:process';
 import { readFileSync } from 'node:fs';
 import { recommend } from '../scripts/recommend.mjs';
+import { record } from '../src/trust/telemetry.mjs';
 
 const EXIT_REFUSED = 1;
 const EXIT_UNKNOWN = 2;
+const VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
+
+// Opt-in local telemetry (see docs/trust.md). It is off unless enabled, and a failure never stops the command.
+const track = (event, skill, agent) => {
+  try {
+    record({ event, skill, agent, version: VERSION });
+  } catch {
+    // telemetry is best effort
+  }
+};
 
 const AGENTS = {
   claude: '.claude/skills',
@@ -138,6 +149,7 @@ if (command === 'recommend') {
   const rows = recommend(resolve(opts.names[0] ?? '.'), entries);
   if (opts.json) out(JSON.stringify(rows, null, 2));
   else for (const r of rows) out(`${r.id}\t${r.evidence.join('; ')}`);
+  for (const r of rows) track('recommend', r.id);
   process.exit(0);
 }
 
@@ -178,4 +190,5 @@ for (const { name, src, dest } of plan) {
   if (opts.force) rmSync(dest, { recursive: true, force: true });
   cpSync(src, dest, { recursive: true });
   out(`added ${name} to ${dest}`);
+  track('install', name, opts.agent);
 }

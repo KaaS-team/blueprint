@@ -5,6 +5,8 @@ import { chmodSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ROOT } from './helpers.mjs';
+import { managedAllowlist } from '../src/trust/allowlist.mjs';
+import { readCatalogue } from '../src/trust/catalogue.mjs';
 
 const PACK = join(ROOT, 'plugins/blueprint-ship');
 const GUARD = join(PACK, 'rollout/hooks/guard-secrets.mjs');
@@ -80,6 +82,15 @@ test('managed settings carry no provider key and point at hooks that exist', () 
     const file = c.replace(/^node \/etc\/claude-code\/blueprint-ship\//, 'rollout/');
     assert.ok(existsSync(join(PACK, file)), `${c} has no file in the pack`);
   }
+});
+
+// The skill allowlist in managed-settings.json is the output of the allowlist generator at its default bar.
+// When a catalogue score changes, regenerate it with `node src/trust/cli.mjs allowlist` and copy the Skill() lines.
+test('managed settings contain the skill allowlist from the catalogue', () => {
+  const s = JSON.parse(readFileSync(join(PACK, 'rollout/managed-settings.json'), 'utf8'));
+  const want = managedAllowlist(readCatalogue(ROOT)).permissions.allow;
+  assert.ok(want.length > 0);
+  assert.deepEqual(s.permissions.allow.filter((a) => a.startsWith('Skill(')), want);
 });
 
 test('every rule file says what it prevents', () => {

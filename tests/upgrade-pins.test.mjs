@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { ROOT, fixture } from './helpers.mjs';
@@ -208,15 +208,15 @@ test('a bumped SKILL.md gets its eval file hash updated in the same change, so c
   const head = up.commit({ 'skills/tidy/SKILL.md': fresh });
   const [r] = await withBase(base, () => run(root, up.base));
   assert.equal(r.status, 'bumped', JSON.stringify(r));
-  assert.match(read(root, 'plugins/g/evals/tidy--basic/prompt.md'), new RegExp(`^skill_sha256: ${sha(fresh)}$`, 'm'));
-  assert.match(read(root, 'plugins/g/evals/tidy--basic/prompt.md'), /max_turns: 3/);
-  assert.doesNotMatch(read(root, 'plugins/g/evals/bake--basic/prompt.md'), /skill_sha256/);
+  assert.equal(read(root, 'plugins/g/evals/tidy--basic/skill.sha256'), `${sha(fresh)}\n`);
+  assert.equal(read(root, 'plugins/g/evals/tidy--basic/prompt.md'), '---\nmax_turns: 3\n---\nTidy my notes.\n');
+  assert.equal(existsSync(join(root, 'plugins/g/evals/bake--basic/skill.sha256')), false);
   const entry = JSON.parse(read(root, 'catalogue/catalogue.json')).find((e) => e.id === 'tidy');
   assert.equal(entry.source, `acme/skills@${head}#skills/tidy`);
   assert.equal(entry.sha256, sha(fresh));
 });
 
-test('a second bump replaces the eval hash instead of adding another line', async () => {
+test('a second bump replaces the eval pin', async () => {
   const old = skillText(DESC);
   const up = upstream({ LICENSE, 'skills/tidy/SKILL.md': old });
   const { root, base } = withCatalogue(old, up);
@@ -226,9 +226,7 @@ test('a second bump replaces the eval hash instead of adding another line', asyn
   up.commit({ 'skills/tidy/SKILL.md': third });
   const [r] = await withBase(base, () => run(root, up.base));
   assert.equal(r.status, 'bumped', JSON.stringify(r));
-  const prompt = read(root, 'plugins/g/evals/tidy--basic/prompt.md');
-  assert.equal(prompt.match(/skill_sha256/g).length, 1);
-  assert.match(prompt, new RegExp(sha(third)));
+  assert.equal(read(root, 'plugins/g/evals/tidy--basic/skill.sha256'), `${sha(third)}\n`);
 });
 
 test('a held bump restores the eval file and the catalogue', async () => {
@@ -241,5 +239,6 @@ test('a held bump restores the eval file and the catalogue', async () => {
   const [r] = await withBase(base, () => run(root, up.base));
   assert.equal(r.status, 'held');
   assert.equal(read(root, 'plugins/g/evals/tidy--basic/prompt.md'), promptBefore);
+  assert.equal(existsSync(join(root, 'plugins/g/evals/tidy--basic/skill.sha256')), false);
   assert.equal(read(root, 'catalogue/catalogue.json'), catBefore);
 });
