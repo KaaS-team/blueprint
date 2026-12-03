@@ -5,13 +5,29 @@ Engineers use it to copy a skill into the skills folder of their coding agent, a
 
 ## Install
 
-You need Node 22 or newer, git and make. Nothing else is installed or fetched. Clone this repository, open the folder, and run the gate:
+You need Node 22 or newer, git, make and npm. Clone this repository, open the folder, and run the gate:
 
 ```sh
 make check
 ```
 
 `make check` runs every check script under `scripts/` and then the node tests. It ends with a line such as `# fail 0`.
+
+On a fresh clone `make check` first runs `npm ci`, which fetches the two dependencies in `package.json` from the npm registry into `node_modules`. Later runs skip that step.
+
+## Claude Code plugins
+
+From the cloned folder, add this repository as a plugin marketplace and install the plugins you want:
+
+```sh
+claude plugin marketplace add ./
+claude plugin install blueprint-core@blueprint
+claude plugin install blueprint-review@blueprint
+claude plugin install blueprint-ship@blueprint
+claude plugin install blueprint-design@blueprint
+```
+
+`claude plugin list` then shows each one as enabled.
 
 ## First command
 
