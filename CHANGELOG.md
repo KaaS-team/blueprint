@@ -8,6 +8,7 @@
 - Opt-in install telemetry (off by default, local file only), an admin allowlist generator for managed settings, and an evidence ledger with merge and prune, all under `src/trust/`.
 - Eval cases pin their skill in a `skill.sha256` file instead of a `skill_sha256` front matter key, which `claude plugin eval` rejected, so every case loaded nothing and every score was null. `check-evals` now fails on a front matter key the eval rejects.
 - The rollout `managed-settings.json` and `init --team` include the skill allowlist.
+- `node src/trust/cli.mjs scores` reads a case score from `aggregates.score`, where `claude plugin eval --json` writes it. Before, it read only a flat `score`, so loading a real report set no score.
 - `add` and `recommend` record the opt-in telemetry events that `docs/trust.md` describes.
 - `scripts/release/realign-v1.1.0.sh` moves the `v1.1.0` tag onto the commit npm built 1.1.0 from, for a maintainer to run.
 

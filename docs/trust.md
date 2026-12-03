@@ -25,7 +25,7 @@ The nightly run (`scripts/nightly-evals.sh`) writes one JSON report per plugin g
 node src/trust/cli.mjs scores --reports reports/evals/2026-11-26
 ```
 
-A report is `{ "cases": [{ "name": "<skill>--<case>", "score": 0.0 to 1.0 }] }`. A case with `"pass": true` or `false` counts as 1 or 0. The gate makes no model calls, so it never produces these scores itself.
+A report is the `--json` file that `claude plugin eval` writes: `{ "cases": [{ "name": "<skill>--<case>", "aggregates": { "score": 0.0 to 1.0 } }] }`. A flat `"score"` is read too, and a case with only `"pass": true` or `false` counts as 1 or 0. `tests/fixtures/eval-report/` holds a sample. The gate makes no model calls, so it never produces these scores itself.
 
 ## Install telemetry
 
