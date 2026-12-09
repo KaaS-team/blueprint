@@ -53,3 +53,21 @@ test('README has no prices and no "Built by KaaS" line', () => {
   assert.doesNotMatch(r, /\bprices?\b|\bpricing\b/i);
   assert.doesNotMatch(r, /built by kaas/i);
 });
+
+test('README install says make check runs npm ci when the Makefile does', () => {
+  const r = read('README.md');
+  const install = r.slice(r.indexOf('## Install'), r.indexOf('## First command'));
+  if (/npm ci/.test(read('Makefile'))) {
+    assert.doesNotMatch(install, /nothing else is (installed|fetched)/i);
+    assert.match(install, /npm ci/);
+  }
+});
+
+test('README shows how to add the marketplace and install each plugin', () => {
+  const r = read('README.md');
+  const m = JSON.parse(read('.claude-plugin/marketplace.json'));
+  assert.match(r, /^claude plugin marketplace add \S+$/m);
+  for (const p of m.plugins) {
+    assert.ok(r.includes(`claude plugin install ${p.name}@${m.name}`), `README does not show how to install ${p.name}`);
+  }
+});
