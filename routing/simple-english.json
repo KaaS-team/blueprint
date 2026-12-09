@@ -1,0 +1,18 @@
+{
+  "skill": "simple-english",
+  "positive": [
+    "Rewrite this runbook so a tired reader can follow each step, with short sentences and plain words",
+    "Check this runbook against Simplified Technical English rules and rewrite the sentences that break them",
+    "Rewrite this install guide to ASD-STE100 Simplified Technical English so non-native readers can follow it"
+  ],
+  "negative": [
+    {
+      "prompt": "Review this pull request diff before I merge it",
+      "expect": "code-review-and-quality"
+    },
+    {
+      "prompt": "The tests fail with an unexpected error, find the bug",
+      "expect": "systematic-debugging"
+    }
+  ]
+}

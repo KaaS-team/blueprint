@@ -7,8 +7,8 @@ import { BANNED, COMMAND, DOMAIN, upstreams, vendoredFiles } from '../scripts/li
 
 const vendored = [...vendoredFiles(ROOT)].filter((f) => f.endsWith('/SKILL.md')).map((f) => f.replace(/\/SKILL\.md$/, ''));
 
-test('seven upstream skills are pinned, each with a LICENSE and a 40 character commit', () => {
-  assert.equal(vendored.length, 7);
+test('eight upstream skills are pinned, each with a LICENSE and a 40 character commit', () => {
+  assert.equal(vendored.length, 8);
   for (const u of upstreams(ROOT)) assert.match(u.sha, /^[0-9a-f]{40}$/);
   for (const d of vendored) assert.ok(existsSync(join(ROOT, d, 'LICENSE')), `${d} has no LICENSE`);
 });
