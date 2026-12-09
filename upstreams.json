@@ -139,5 +139,32 @@
         "sha256": "2befe7fc55bcadaa3d97dd9e8efeb633d2561c0ebe74c5a8b17c4d9e7e4520b3"
       }
     ]
+  },
+  {
+    "repo": "NousResearch/hermes-agent",
+    "sha": "b5d7318b4d82a6e2752312a47b76ff6ff16395fb",
+    "licence": "MIT",
+    "files": [
+      {
+        "from": "LICENSE",
+        "to": "plugins/blueprint-core/skills/simple-english/LICENSE",
+        "sha256": "15557f5853f3906298ffc1da1b977def39b65bd7f7c63d6cc3d5161ea5c505e3"
+      },
+      {
+        "from": "optional-skills/creative/simple-english/SKILL.md",
+        "to": "plugins/blueprint-core/skills/simple-english/SKILL.md",
+        "sha256": "9d43d7ce95a09e9e65e04e9f99d46f223d3f0d4ec620f37fd8495536bca87a42"
+      },
+      {
+        "from": "optional-skills/creative/simple-english/references/checklist.md",
+        "to": "plugins/blueprint-core/skills/simple-english/references/checklist.md",
+        "sha256": "c90c3834fa691da11e23f11ccb922ad09ddb18fbea04004ad047b5070c0ae846"
+      },
+      {
+        "from": "optional-skills/creative/simple-english/references/use-cases.md",
+        "to": "plugins/blueprint-core/skills/simple-english/references/use-cases.md",
+        "sha256": "a875819fe39687282b893d92d9d5f91c89685a01e21ffed0579d8873d4de6a68"
+      }
+    ]
   }
 ]
