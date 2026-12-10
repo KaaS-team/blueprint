@@ -12,7 +12,7 @@ allowed-tools:
 
 # add-dependency
 
-The dependency rule in `${CLAUDE_PLUGIN_ROOT}/engineering.md`, as a procedure. Every commercial model invents package names at a
+The dependency rule in the engineering rule in blueprint-core (`rules/engineering.md`), as a procedure. Every commercial model invents package names at a
 measurable rate, and attackers register the plausible ones. A dependency is the one edit that runs
 arbitrary code on your machine and in production.
 

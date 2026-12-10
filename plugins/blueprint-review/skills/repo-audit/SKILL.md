@@ -12,29 +12,26 @@ disable-model-invocation: true
 
 # repo-audit
 
-Reports what a repo is missing against `${CLAUDE_PLUGIN_ROOT}/engineering.md`. It reports; it
+Reports what a repo is missing against the engineering rule in blueprint-core (`rules/engineering.md`). It reports; it
 does not refactor. Fixing what it names is separate, deliberate work.
 
 ## Step 0: read the standard
 
-Read `${CLAUDE_PLUGIN_ROOT}/engineering.md` and the API and database tables in
+Read the engineering rule in blueprint-core (`rules/engineering.md`) and the rules in
 `${CLAUDE_PLUGIN_ROOT}/rules/`. Every check below maps to a rule there, and the
 report is only useful next to the rule that justifies it.
 
-## Step 1: run the checker
+## Step 1: walk the rules
 
-```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/audit-repo.py <repo-path>       # human readable
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/audit-repo.py <repo-path> --json # for further analysis
-```
-
-Exit code is 1 when anything FAILs. With `all`, run it across every repo under
-`$WORKSPACE/` that contains a `package.json`, and print one summary line
-each so the fleet is comparable in a single view.
+Blueprint ships no checker script. Walk each rule in the standard against the repo yourself:
+open the gate command, the CI config, the route and table files, and note one of PASS, WARN or
+FAIL per rule with the file that proves it. With `all`, do this for every repo under
+`$WORKSPACE/` that contains a `package.json`, and print one summary line each so the fleet
+is comparable in a single view.
 
 ## Step 2: verify before reporting
 
-The checker is heuristic. Two findings need a look before you repeat them, because
+Your findings are heuristic. Two findings need a look before you repeat them, because
 both have produced false results already:
 
 | Finding | What to check | Why |
@@ -42,7 +39,7 @@ both have produced false results already:
 | **notification claim** | Trace the specific path to the alerting call | The string is true in one app (failed set to ops-alerts to Telegram) and false in another app. Severity already reflects whether alerting exists at all, not whether this path reaches it |
 | **LIMIT coverage** | Confirm the named files are production, and that the selects are not single-row lookups by primary key | Test files select without limits on purpose. Counting them once made one app look unbounded when 6 of 9 flagged files were tests |
 
-Never report a finding you did not open the file for. A checker that cries wolf
+Never report a finding you did not open the file for. A report that cries wolf
 gets ignored, and then the real findings go with it.
 
 ## Step 3: report
@@ -68,12 +65,12 @@ is wrong.
 
 ## Success criteria
 
-`python3 ${CLAUDE_PLUGIN_ROOT}/scripts/audit-repo.py <repo>` runs to completion, and every finding is
+Every rule has a PASS, WARN or FAIL with a file named, and every finding is
 either fixed, or written down with the reason it is being carried.
 
 ## Scope and limitations
 
-Reports what is missing against `${CLAUDE_PLUGIN_ROOT}/engineering.md`. It does not fix anything, and
+Reports what is missing against the engineering rule in blueprint-core (`rules/engineering.md`). It does not fix anything, and
 it is static: it cannot tell a bounded query from an unbounded one at run time, so a clean
 report is the absence of the patterns it knows, not proof of correctness. A repo's own
 `AGENTS.md` wins where it disagrees, but only if it says so out loud.
