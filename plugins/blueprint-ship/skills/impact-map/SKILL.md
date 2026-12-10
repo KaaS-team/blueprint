@@ -12,7 +12,7 @@ allowed-tools:
 
 # impact-map
 
-`scripts/check-affected.py` diffs the tree against the last tree that passed and runs only the checks
+`scripts/check-affected.py` (the repo's own copy; blueprint does not ship it) diffs the tree against the last tree that passed and runs only the checks
 whose globs the changed files hit. The map decides what runs, so a map that is too narrow skips a check
 that would have failed. Err wide: a check that runs and passes costs seconds; one wrongly skipped costs
 a broken main. CI still runs the whole gate on every push, so a wrong map is caught, late.

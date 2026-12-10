@@ -14,7 +14,7 @@ disable-model-invocation: true
 
 # structural-test
 
-Implements rule 0 of `${CLAUDE_PLUGIN_ROOT}/engineering.md`: a gate not wired to a command is decoration.
+Implements rule 0 of the engineering rule in blueprint-core (`rules/engineering.md`): a gate not wired to a command is decoration.
 
 This repo family already proved the cost. `link_health.py` and three overflow checkers in
 one repo are fully written and called by nothing. Another repo's two frontend lint scripts sit behind

@@ -50,6 +50,7 @@ const MERGES = [
 // Company names the kit uses in paths and phrases, rewritten to neutral words so the sentence
 // survives. Client names come from --names. Any name left is dropped with its line, and a leak throws.
 const REWRITES = [
+  [/`\$\{CLAUDE_PLUGIN_ROOT\}\/engineering\.md`/g, 'the engineering rule in blueprint-core (`rules/engineering.md`)'],
   [/scripts\/kaas\//g, 'scripts/'],
   [/\.claude\/rules\/kaas-/g, '.claude/rules/'],
   [/\bthe kaas (engineering standard|kit)\b/gi, 'the $1'],
